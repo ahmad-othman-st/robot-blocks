@@ -1,0 +1,11 @@
+# Files that are not part of the website
+**/node_modules
+**/.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+package.json
+package-lock.json
+tests
+scripts
+README.md

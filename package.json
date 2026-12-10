@@ -1,0 +1,15 @@
+{
+  "name": "robot-blocks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Block programming website for the robot: blocks -> command list -> robot",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "serve": "python scripts/serve.py 8642",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "blockly": "^13.5.0"
+  }
+}

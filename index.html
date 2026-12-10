@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Blocks</title>
+  <meta name="theme-color" content="#161b22">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/blockly/blockly_compressed.js"></script>
+  <script src="vendor/blockly/blocks_compressed.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <button id="btnHome" class="btn ghost icon editor-only" data-title="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <div class="brand"><img src="icon.svg" alt=""><span data-t="appTitle"></span></div>
+    <input id="progName" class="prog-name editor-only" dir="auto" autocomplete="off" spellcheck="false">
+
+    <span class="grow"></span>
+    <button id="btnSave" class="btn ghost editor-only" data-t="downloadFile"></button>
+    <button id="btnLang" class="btn ghost"></button>
+
+    <div class="menu" id="connMenu">
+      <button id="btnConnect" class="btn connect"><span class="hub-ico" aria-hidden="true"></span><span id="connText"></span></button>
+      <div class="menu-list" id="connList" hidden>
+        <button data-conn="serial" data-t="connSerial"></button>
+        <button data-conn="sim" data-t="connSim"></button>
+        <button data-conn="ble" data-t="connBle" disabled></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- home: the project library, like the SPIKE app -->
+  <section id="home" class="home" hidden>
+    <div class="home-inner">
+      <div class="home-top">
+        <h1 data-t="myProjects"></h1>
+        <span class="grow"></span>
+        <input id="projSearch" type="search" class="search" dir="auto" autocomplete="off">
+        <button id="btnImport" class="btn" data-t="importFile"></button>
+        <input id="fileInput" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div id="projGrid" class="grid"></div>
+      <p id="projNone" class="empty" hidden data-t="noMatch"></p>
+    </div>
+    <div class="menu-list card-menu" id="cardMenu" hidden>
+      <button data-act="open" data-t="openProject"></button>
+      <button data-act="rename" data-t="rename"></button>
+      <button data-act="duplicate" data-t="duplicate"></button>
+      <button data-act="download" data-t="downloadFile"></button>
+      <button data-act="delete" class="danger" data-t="deleteProject"></button>
+    </div>
+  </section>
+
+  <dialog id="newDlg" class="dlg">
+    <form method="dialog" id="newForm">
+      <h2 data-t="newProject"></h2>
+      <label class="field"><span data-t="projName"></span><input id="newName" dir="auto" autocomplete="off" required maxlength="60"></label>
+      <p class="dlg-sub" data-t="chooseType"></p>
+      <div class="types">
+        <label class="type">
+          <input type="radio" name="ptype" value="blocks" checked>
+          <svg class="type-ico" viewBox="0 0 64 48"><rect x="6" y="6" width="40" height="11" rx="4" fill="#FFBF00"/><rect x="10" y="19" width="48" height="11" rx="4" fill="#E85DB2"/><rect x="10" y="32" width="36" height="11" rx="4" fill="#0FA89A"/></svg>
+          <b data-t="typeBlocks"></b><small data-t="typeBlocksSub"></small>
+        </label>
+        <label class="type off">
+          <input type="radio" name="ptype" value="icons" disabled>
+          <svg class="type-ico" viewBox="0 0 64 48"><rect x="4" y="12" width="17" height="24" rx="5" fill="#FFBF00"/><rect x="23" y="12" width="17" height="24" rx="5" fill="#E85DB2"/><rect x="42" y="12" width="17" height="24" rx="5" fill="#2E8BEA"/><path d="M31.5 18v12M27 22l4.5-4.5L36 22" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          <b data-t="typeIcons"></b><small data-t="typeIconsSub"></small><span class="soon" data-t="soon"></span>
+        </label>
+        <label class="type off">
+          <input type="radio" name="ptype" value="python" disabled>
+          <svg class="type-ico" viewBox="0 0 64 48"><rect x="6" y="6" width="52" height="36" rx="6" fill="#1c2330" stroke="#3a4554" stroke-width="2"/><path d="M14 18l7 6-7 6" stroke="#ffd479" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M26 31h14" stroke="#7fd4ff" stroke-width="3" stroke-linecap="round"/></svg>
+          <b data-t="typePython"></b><small data-t="typePythonSub"></small><span class="soon" data-t="soon"></span>
+        </label>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" id="btnNewCancel" class="btn ghost" data-t="cancel"></button>
+        <button type="submit" class="btn primary" data-t="create"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="blockDlg" class="dlg">
+    <form id="blockForm">
+      <h2 data-t="makeBlock"></h2>
+      <div class="proto-wrap"><div id="protoPreview" class="proto"></div></div>
+      <label class="field"><span data-t="blockName"></span><input id="blockName" dir="auto" autocomplete="off" maxlength="40"></label>
+      <div id="argList" class="arg-list"></div>
+      <div><button type="button" id="btnAddArg" class="btn"><span class="arg-dot"></span><span data-t="addInput"></span></button></div>
+      <p class="hint" data-t="blockHint"></p>
+      <p id="blockErr" class="dlg-err"></p>
+      <div class="dlg-actions">
+        <button type="button" id="btnBlockCancel" class="btn ghost" data-t="cancel"></button>
+        <button type="submit" class="btn primary" data-t="create"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <main id="editor" hidden>
+    <div class="canvas">
+      <div id="blockly"></div>
+      <div class="play" id="playBox">
+        <button id="btnRun" class="round run" data-title="run"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="btnStop" class="round stop" data-title="stop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
+      </div>
+    </div>
+    <aside class="side">
+      <nav class="tabs">
+        <button class="tab active" data-tab="robot" data-t="robotTab"></button>
+        <button class="tab" data-tab="commands" data-t="commandsTab"></button>
+        <button class="tab" data-tab="log" data-t="consoleTab"></button>
+      </nav>
+
+      <section class="pane" id="pane-robot">
+        <div class="hub">
+          <div class="hub-state"><span id="connState" class="pill off"></span><span id="runState" class="pill"></span></div>
+          <div class="tile gyro-tile">
+            <div class="tile-head"><span class="dot" style="background:#0FA89A"></span><span data-t="hubGyro"></span></div>
+            <svg class="dial" viewBox="-50 -50 100 100">
+              <circle r="44" class="dial-ring"/>
+              <g class="ticks"></g>
+              <g id="hdgNeedle"><path d="M0 -38 L7 -14 L0 -19 L-7 -14 Z" class="needle"/><circle r="5" class="hub-pin"/></g>
+              <g id="refNeedle"><path d="M0 -44 L0 -30" class="ref"/></g>
+            </svg>
+            <div class="big"><span id="hdgVal">–</span>°</div>
+            <div class="small"><span data-t="hubRef"></span> <span id="refVal">–</span>°</div>
+          </div>
+          <div class="motors">
+            <div class="tile" id="tileA">
+              <div class="tile-head"><span class="port">A</span><span data-t="mLeftShort"></span></div>
+              <svg class="dial sm" viewBox="-50 -50 100 100">
+                <circle r="40" class="dial-ring"/>
+                <g class="mneedle"><path d="M0 -34 L0 0" class="mline"/><circle r="5" class="hub-pin"/></g>
+              </svg>
+              <div class="big"><span class="rel">–</span>°</div>
+              <div class="small"><span data-t="hubPos"></span> <span class="pos">–</span>° · <span class="spd">–</span>%</div>
+            </div>
+            <div class="tile" id="tileB">
+              <div class="tile-head"><span class="port">B</span><span data-t="mRightShort"></span></div>
+              <svg class="dial sm" viewBox="-50 -50 100 100">
+                <circle r="40" class="dial-ring"/>
+                <g class="mneedle"><path d="M0 -34 L0 0" class="mline"/><circle r="5" class="hub-pin"/></g>
+              </svg>
+              <div class="big"><span class="rel">–</span>°</div>
+              <div class="small"><span data-t="hubPos"></span> <span class="pos">–</span>° · <span class="spd">–</span>%</div>
+            </div>
+          </div>
+          <div class="hub-actions">
+            <button id="btnHz" class="btn" data-t="hubZero"></button>
+            <button id="btnMreset" class="btn" data-t="hubResetMotors"></button>
+            <button id="btnCal" class="btn" data-t="hubCal"></button>
+          </div>
+          <p class="hint" data-t="hubHint"></p>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-commands" hidden>
+        <p class="hint" data-t="commandsHint"></p>
+        <pre id="commands" dir="ltr"></pre>
+      </section>
+      <section class="pane" id="pane-log" hidden>
+        <div id="log" dir="ltr"></div>
+        <form id="sendForm" class="send">
+          <input id="sendInput" dir="ltr" autocomplete="off">
+          <button class="btn" data-t="send"></button>
+          <button type="button" id="btnClear" class="btn ghost" data-t="clear"></button>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <footer id="message" class="message"></footer>
+</body>
+</html>

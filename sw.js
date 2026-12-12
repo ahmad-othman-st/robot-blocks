@@ -1,6 +1,6 @@
 // Offline support: keep a copy of every file of the site, so it opens at a competition without internet.
 // Network first (always fresh when online), cache when offline. Bump VERSION when the file list changes.
-const VERSION = 'rb-v6';
+const VERSION = 'rb-v7';
 const FILES = [
   './', 'index.html', 'manifest.json', 'icon.svg', 'css/app.css',
   'js/app.js', 'js/i18n.js', 'js/projects.js', 'js/home.js', 'js/myblocks.js', 'js/blocks.js', 'js/compiler.js', 'js/runner.js', 'js/link.js', 'js/sim.js',

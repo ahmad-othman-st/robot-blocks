@@ -57,7 +57,7 @@ export function defineBlocks() {
     stmt({ type: 'gyro_turn', message0: T.bGyroTurn, args0: [turnDirDrop(), val('DEG'), typeDrop()], inputsInline: true, colour: c.gyro, tooltip: T.tipGyroTurn }),
     stmt({ type: 'gyro_turn_to', message0: T.bGyroTurnTo, args0: [val('DEG'), typeDrop()], inputsInline: true, colour: c.gyro, tooltip: T.tipGyroTurnTo }),
     stmt({ type: 'gyro_set_heading', message0: T.bSetHeading, args0: [val('DEG')], inputsInline: true, colour: c.gyro, tooltip: T.tipSetHeading }),
-    stmt({ type: 'gyro_drive_speed', message0: T.bDriveSpeed, args0: [val('V')], inputsInline: true, colour: c.gyro, tooltip: T.tipSpeed }),
+    stmt({ type: 'gyro_drive_speed', message0: T.bDriveSpeed, args0: [val('V')], inputsInline: true, colour: c.gyro, tooltip: T.tipDriveSpeed }),
     stmt({ type: 'gyro_turn_speed', message0: T.bTurnSpeed, args0: [val('W')], inputsInline: true, colour: c.gyro, tooltip: T.tipSpeed }),
     stmt({ type: 'gyro_assist', message0: T.bGyroAssist, args0: [onOffDrop()], colour: c.gyro, tooltip: T.tipGyroAssist }),
     rep({ type: 'gyro_heading', message0: T.bHeading, colour: c.gyro, tooltip: T.tipHeading }),
